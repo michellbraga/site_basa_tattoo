@@ -263,3 +263,33 @@ address{font-style:normal;color:#d9d0c0;font-size:1.1rem;line-height:1.7}
   .scroll-hint span{animation:none}
   .watermark img{transition:none}
 }
+
+/* ---------- CTAs e WhatsApp ---------- */
+.section-cta{display:flex;justify-content:center;margin:clamp(28px,4vw,46px) auto 0}
+.cta-anim{position:relative;isolation:isolate;overflow:hidden;animation:cta-breathe 4.6s ease-in-out infinite}
+.cta-anim::before{content:"";position:absolute;z-index:-1;top:-30%;bottom:-30%;left:-45%;width:32%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-140%) skewX(-18deg);animation:cta-shine 4.6s ease-in-out infinite;pointer-events:none}
+.cta-anim::after{content:"→";display:inline-block;transition:transform .25s ease}
+.cta-anim:hover,.cta-anim:focus-visible{transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(212,20,31,.7);background:#e5222d}
+.cta-anim:hover::after,.cta-anim:focus-visible::after{transform:translateX(4px)}
+.cta-anim:active{transform:translateY(1px) scale(.985)}
+@keyframes cta-breathe{0%,100%{box-shadow:0 0 0 0 rgba(212,20,31,.18)}50%{box-shadow:0 0 18px 1px rgba(212,20,31,.28)}}
+@keyframes cta-shine{0%,72%{transform:translateX(-140%) skewX(-18deg);opacity:0}76%{opacity:.8}90%,100%{transform:translateX(430%) skewX(-18deg);opacity:0}}
+.whatsapp-float{position:fixed;z-index:80;right:calc(18px + env(safe-area-inset-right));bottom:calc(var(--whatsapp-offset,18px) + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;width:60px;height:60px;min-width:56px;min-height:56px;border-radius:50%;background:#25D366;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.42);isolation:isolate;transition:transform .22s ease,box-shadow .22s ease}
+.whatsapp-float[hidden]{display:none}
+.whatsapp-float.is-obscured{visibility:hidden;opacity:0;pointer-events:none;animation:none}
+.whatsapp-ready .whatsapp-float{animation:whatsapp-enter .3s ease-out}
+.whatsapp-float svg{position:relative;z-index:1;width:31px;height:31px}
+.whatsapp-float::before{content:"";position:absolute;z-index:-1;inset:-5px;border:2px solid #25D366;border-radius:inherit;animation:whatsapp-pulse 2.5s ease-out infinite;pointer-events:none}
+.whatsapp-float:hover,.whatsapp-float:focus-visible{transform:scale(1.05);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.whatsapp-label{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:.45rem .75rem;border:1px solid var(--line);background:var(--bg2);color:var(--paper);font:600 .8rem var(--sans);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease;pointer-events:none}
+.whatsapp-float:hover .whatsapp-label,.whatsapp-float:focus-visible .whatsapp-label{opacity:1;visibility:visible}
+@keyframes whatsapp-pulse{0%{transform:scale(.92);opacity:.75}100%{transform:scale(1.42);opacity:0}}
+@keyframes whatsapp-enter{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@media(max-width:560px){.whatsapp-label{display:none}}
+.whatsapp-ready .site-footer{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){
+  .cta-anim,.cta-anim:hover,.cta-anim:focus-visible,.cta-anim:active{animation:none;transform:none;transition:none}
+  .cta-anim::before{display:none;animation:none}
+  .cta-anim::after,.whatsapp-label{transition:none}
+  .whatsapp-ready .whatsapp-float,.whatsapp-float,.whatsapp-float::before{animation:none;transition:none}
+}

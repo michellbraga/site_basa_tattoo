@@ -8,16 +8,67 @@
     whatsapp:'5592992898686',
     instagram:'https://www.instagram.com/basa.tattoo/'
   };
+  function configureWhatsAppLink(link){
+    if(!CONFIG.whatsapp||!link)return;
+    var message=link.getAttribute('data-wa-msg')||'Olá, Basa! Vi o site da Basa Tattoo e quero agendar uma tatuagem.';
+    link.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(message);
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+  }
   [].forEach.call(document.querySelectorAll('.js-cta'),function(cta){
-    if(CONFIG.whatsapp){
-      cta.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(cta.getAttribute('data-wa-message')||'Olá, Basa! Gostaria de falar sobre uma tatuagem.');
-      cta.target='_blank';
-      cta.rel='noopener';
-    }
+    configureWhatsAppLink(cta);
   });
   var ctaMain=document.getElementById('ctaMain');
   if(CONFIG.whatsapp&&ctaMain)ctaMain.textContent='Agendar pelo WhatsApp';
-  // Todos os botões "Agendar" levam à seção de contato (já visível); sem scroll extra necessário.
+  var whatsappFloat=document.getElementById('whatsappFloat');
+  configureWhatsAppLink(whatsappFloat);
+  var whatsappPositionScheduled=false;
+  function overlapsPageText(box){
+    var elements=document.querySelectorAll('h1,h2,h3,p,button,a,address,figcaption');
+    for(var i=0;i<elements.length;i++){
+      var el=elements[i];
+      if(el===whatsappFloat||whatsappFloat.contains(el)||el.hidden)continue;
+      var bounds=el.getBoundingClientRect();
+      if(bounds.bottom<=0||bounds.top>=innerHeight||bounds.right<=0||bounds.left>=innerWidth)continue;
+      if((el.matches('a,button'))&&bounds.right>box.left&&bounds.left<box.right&&bounds.bottom>box.top&&bounds.top<box.bottom)return true;
+      var range=document.createRange();range.selectNodeContents(el);
+      var lines=range.getClientRects();
+      for(var j=0;j<lines.length;j++){
+        var line=lines[j];
+        if(line.width&&line.height&&line.right>box.left&&line.left<box.right&&line.bottom>box.top&&line.top<box.bottom)return true;
+      }
+    }
+    return false;
+  }
+  function updateWhatsappPosition(){
+    if(!whatsappFloat||whatsappFloat.hidden)return;
+    for(var offset=18;offset<=Math.max(18,innerHeight-78);offset+=48){
+      whatsappFloat.style.setProperty('--whatsapp-offset',offset+'px');
+      if(!overlapsPageText(whatsappFloat.getBoundingClientRect())){
+        whatsappFloat.classList.remove('is-obscured');
+        whatsappFloat.setAttribute('aria-hidden','false');
+        whatsappFloat.removeAttribute('tabindex');
+        return;
+      }
+    }
+    whatsappFloat.classList.add('is-obscured');
+    whatsappFloat.setAttribute('aria-hidden','true');
+    whatsappFloat.setAttribute('tabindex','-1');
+  }
+  function scheduleWhatsappPosition(){
+    if(whatsappPositionScheduled)return;
+    whatsappPositionScheduled=true;
+    requestAnimationFrame(function(){whatsappPositionScheduled=false;updateWhatsappPosition();});
+  }
+  function showWhatsappFloat(){
+    if(!whatsappFloat||!CONFIG.whatsapp)return;
+    whatsappFloat.removeAttribute('hidden');
+    whatsappFloat.setAttribute('aria-hidden','false');
+    whatsappFloat.removeAttribute('tabindex');
+    document.documentElement.classList.add('whatsapp-ready');
+    scheduleWhatsappPosition();
+  }
+  // Cada CTA usa sua mensagem data-wa-msg e o número único definido em CONFIG.whatsapp.
 
   var rvEls=[].slice.call(document.querySelectorAll('.rv,.orn'));
   var io=null;
@@ -52,10 +103,11 @@
     if(v) v.classList.add('out');
     if(bd) bd.classList.add('gone');
     openBars();
-    if(skip) skip.style.opacity='0';
+    if(skip){skip.style.opacity='0';skip.style.pointerEvents='none';}
     setTimeout(function(){
       root.classList.remove('intro-lock');
       if(v){ try{v.pause();}catch(e){} v.removeAttribute('src'); v.innerHTML=''; v.load(); }
+      showWhatsappFloat();
     },900);
   }
   function startDoors(){
@@ -69,6 +121,7 @@
 
   if(!root.classList.contains('intro-lock')){
     revealPage();                        // intro pulada (movimento reduzido ou já exibida nesta sessão)
+    showWhatsappFloat();
   }else if(v){
     var guard=setTimeout(finishIntro,4500);  // se o vídeo não iniciar em 4,5s, libera o site
     v.addEventListener('playing',function(){clearTimeout(guard);},{once:true});
@@ -142,6 +195,8 @@
   function onScroll(){ if(!ticking){ticking=true;requestAnimationFrame(frame);} }
   if(!reduce) window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',onScroll);
+  window.addEventListener('scroll',scheduleWhatsappPosition,{passive:true});
+  window.addEventListener('resize',scheduleWhatsappPosition);
   frame();
 
   /* ===== Portfólio: filtros ===== */
