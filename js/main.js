@@ -143,12 +143,16 @@
 
   /* ===== Portfólio: filtros ===== */
   var items=[].slice.call(document.querySelectorAll('.g-item'));
+  var cats=[].slice.call(document.querySelectorAll('.portfolio-category'));
   var fbtns=[].slice.call(document.querySelectorAll('.filters button'));
+  cats.forEach(function(category){
+    [].forEach.call(category.querySelectorAll('.g-item'),function(item,index){item.style.setProperty('--d',(index*.075)+'s');});
+  });
   function applyFilter(f){
     var n=0;
-    items.forEach(function(it){
-      var ok=f==='all'||it.getAttribute('data-s').split(' ').indexOf(f)>-1;
-      it.hidden=!ok; if(ok){n++; it.classList.add('in');}
+    cats.forEach(function(category){
+      var ok=f==='all'||category.getAttribute('data-category')===f;
+      category.hidden=!ok; if(ok)n+=category.querySelectorAll('.g-item').length;
     });
     fbtns.forEach(function(b){var on=b.getAttribute('data-f')===f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     document.getElementById('galEmpty').hidden=n>0;
@@ -161,10 +165,12 @@
   /* ===== Lightbox ===== */
   var lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap');
   var cur=0, vis=[], lastFocus=null;
-  function visible(){return items.filter(function(i){return !i.hidden;});}
+  function visible(){return items.filter(function(i){var category=i.closest('.portfolio-category');return !category||!category.hidden;});}
   function show(i){
     cur=(i+vis.length)%vis.length; var it=vis[cur];
-    lbImg.src='assets/img/'+it.getAttribute('data-full')+'.webp';
+    lbImg.src=it.getAttribute('data-full');
+    var thumb=it.querySelector('img');
+    if(thumb){lbImg.width=thumb.width;lbImg.height=thumb.height;}
     lbImg.alt=it.getAttribute('data-alt'); lbCap.textContent=it.getAttribute('data-alt')+'  ·  '+(cur+1)+'/'+vis.length;
   }
   function open(it){ vis=visible(); lastFocus=document.activeElement; lb.hidden=false; document.body.style.overflow='hidden'; show(vis.indexOf(it)); lb.querySelector('.lb-x').focus(); }
