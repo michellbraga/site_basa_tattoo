@@ -5,15 +5,18 @@
 
   /* ===== Configuração editável ===== */
   var CONFIG={
-    whatsapp:'',                         // ex.: '5592999999999' (DDI+DDD+número). Vazio = usa o Instagram.
-    whatsappMsg:'Olá, Basa! Vi o site e quero agendar uma tatuagem.',
+    whatsapp:'5592992898686',
     instagram:'https://www.instagram.com/basa.tattoo/'
   };
-  var cta=document.getElementById('ctaMain');
-  if(CONFIG.whatsapp&&cta){
-    cta.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(CONFIG.whatsappMsg);
-    cta.textContent='Agendar pelo WhatsApp';
-  }
+  [].forEach.call(document.querySelectorAll('.js-cta'),function(cta){
+    if(CONFIG.whatsapp){
+      cta.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(cta.getAttribute('data-wa-message')||'Olá, Basa! Gostaria de falar sobre uma tatuagem.');
+      cta.target='_blank';
+      cta.rel='noopener';
+    }
+  });
+  var ctaMain=document.getElementById('ctaMain');
+  if(CONFIG.whatsapp&&ctaMain)ctaMain.textContent='Agendar pelo WhatsApp';
   // Todos os botões "Agendar" levam à seção de contato (já visível); sem scroll extra necessário.
 
   var rvEls=[].slice.call(document.querySelectorAll('.rv,.orn'));
